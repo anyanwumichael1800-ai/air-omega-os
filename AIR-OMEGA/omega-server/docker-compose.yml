@@ -1,0 +1,11 @@
+# The database lives in Supabase, so the only container is the app.
+services:
+  omega:
+    build: .
+    env_file: .env
+    ports: ["8080:8080"]
+    restart: unless-stopped
+    volumes:
+      - omega-media:/app/var/media     # only used when Supabase Storage is not configured
+volumes:
+  omega-media:

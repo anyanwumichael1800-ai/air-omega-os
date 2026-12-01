@@ -1,0 +1,14 @@
+# AIR OMEGA Server — runtime dependencies (tested versions are the lower bounds)
+flask>=3.1,<4
+flask-cors>=6.0,<7
+werkzeug>=3.1,<4
+gunicorn>=23,<28
+psycopg[binary,pool]>=3.3,<4
+argon2-cffi>=25.1,<26
+requests>=2.32,<3
+openai>=2.0,<4
+anthropic>=0.60,<3          # optional provider: only imported if ANTHROPIC_API_KEY is set
+pypdf>=5,<7                 # PDF text extraction for document uploads
+python-docx>=1.1,<2         # DOCX text extraction
+ddgs>=9,<10                 # free web-search fallback when TAVILY_API_KEY is not set
+python-dotenv>=1.0,<2

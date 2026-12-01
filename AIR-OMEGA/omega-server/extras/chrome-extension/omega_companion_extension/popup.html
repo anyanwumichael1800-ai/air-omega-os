@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AIR OMEGA OS v8.0</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+:root {
+  --c: #00e5ff;
+  --cd: rgba(0,229,255,0.25);
+  --cf: rgba(0,229,255,0.07);
+  --bg: #050a10;
+  --bg2: #0a1220;
+  --text: #c8f4ff;
+  --dim: rgba(200,244,255,0.45);
+  --green: #00e5aa;
+  --red: #ff3355;
+  --purple: #a78bfa;
+  --gold: #fbbf24;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 360px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Share Tech Mono', 'Courier New', monospace;
+  font-size: 12px;
+  min-height: 400px;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, rgba(0,229,255,0.06) 0%, rgba(0,229,255,0.02) 100%);
+  border-bottom: 1px solid rgba(0,229,255,0.15);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: -20px; right: -20px;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.logo-ring {
+  width: 44px; height: 44px;
+  border: 2px solid var(--c);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 14px rgba(0,229,255,0.35), 0 0 40px rgba(0,229,255,0.1);
+  flex-shrink: 0;
+  position: relative;
+}
+.logo-ring::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,229,255,0.2);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:.5} 50%{transform:scale(1.18);opacity:0} }
+
+.logo-ring svg { width: 24px; height: 24px; }
+
+.header-text { flex: 1; }
+.header-title { font-size: 14px; letter-spacing: 0.14em; color: var(--c); text-transform: uppercase; }
+.header-sub { font-size: 9.5px; color: rgba(0,229,255,0.4); letter-spacing: 0.1em; margin-top: 2px; }
+
+/* STATUS BAR */
+.status-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 16px;
+  background: rgba(0,0,0,0.3);
+  border-bottom: 1px solid rgba(0,229,255,0.1);
+}
+
+.status-group { display: flex; align-items: center; gap: 6px; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: #666; flex-shrink: 0; }
+.status-dot.online { background: var(--green); box-shadow: 0 0 6px var(--green); animation: blink 1.8s infinite; }
+.status-dot.offline { background: var(--red); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+#status-text { font-size: 10.5px; color: var(--dim); }
+
+.version-badge {
+  font-size: 9px; padding: 2px 7px;
+  background: rgba(0,229,255,0.08);
+  border: 1px solid rgba(0,229,255,0.2);
+  border-radius: 10px; color: var(--c); letter-spacing: 0.06em;
+}
+
+/* TABS */
+.popup-tabs {
+  display: flex;
+  border-bottom: 1px solid rgba(0,229,255,0.12);
+  background: rgba(0,0,0,0.2);
+}
+.ptab {
+  flex: 1; padding: 8px 4px;
+  font-family: inherit; font-size: 9.5px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--dim); background: none; border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+.ptab:hover { color: var(--c); background: var(--cf); }
+.ptab.active { color: var(--c); border-bottom-color: var(--c); background: rgba(0,229,255,0.04); }
+.ptab svg { width: 11px; height: 11px; flex-shrink: 0; }
+
+/* TAB PANELS */
+.ptab-panel { display: none; padding: 14px 16px; flex-direction: column; gap: 12px; }
+.ptab-panel.active { display: flex; }
+
+/* FORM ELEMENTS */
+label.field-label {
+  display: block;
+  font-size: 9.5px; letter-spacing: 0.1em;
+  color: rgba(0,229,255,0.4); text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+input[type="text"], input[type="password"], select, textarea {
+  width: 100%;
+  background: rgba(0,229,255,0.04);
+  border: 1px solid rgba(0,229,255,0.18);
+  border-radius: 7px; color: var(--text);
+  font-family: inherit; font-size: 11.5px;
+  padding: 7px 10px; outline: none;
+  transition: border-color 0.15s;
+}
+input:focus, select:focus, textarea:focus { border-color: rgba(0,229,255,0.45); }
+input::placeholder { color: rgba(0,229,255,0.2); }
+select option { background: var(--bg); color: var(--text); }
+textarea { resize: vertical; min-height: 72px; }
+
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+
+/* BUTTONS */
+.btn {
+  width: 100%;
+  background: rgba(0,229,255,0.09);
+  border: 1px solid rgba(0,229,255,0.28);
+  border-radius: 7px; color: var(--c);
+  font-family: inherit; font-size: 11px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 9px; cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.btn:hover { background: rgba(0,229,255,0.17); box-shadow: 0 0 12px rgba(0,229,255,0.15); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-red   { background:rgba(255,50,80,0.08);  border-color:rgba(255,50,80,0.28);  color:rgba(255,80,110,0.9); }
+.btn-green { background:rgba(0,229,170,0.08);  border-color:rgba(0,229,170,0.28);  color:var(--green); }
+.btn-purple{ background:rgba(167,139,250,0.08); border-color:rgba(167,139,250,0.28); color:var(--purple); }
+.btn-gold  { background:rgba(251,191,36,0.08);  border-color:rgba(251,191,36,0.28);  color:var(--gold); }
+.btn-red:hover   { background:rgba(255,50,80,0.16); }
+.btn-green:hover { background:rgba(0,229,170,0.16); }
+.btn-purple:hover{ background:rgba(167,139,250,0.16); }
+.btn-gold:hover  { background:rgba(251,191,36,0.16); }
+
+/* SAVED MESSAGE */
+.saved-msg {
+  font-size: 10px; color: var(--green); text-align: center;
+  opacity: 0; transition: opacity 0.3s; margin-top: 4px;
+}
+.saved-msg.show { opacity: 1; }
+
+/* TOGGLE */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+.toggle-label { font-size: 11px; color: var(--dim); }
+.toggle { position: relative; width: 38px; height: 21px; cursor: pointer; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle .slider {
+  position: absolute; inset: 0;
+  background: rgba(0,229,255,0.08);
+  border: 1px solid rgba(0,229,255,0.22);
+  border-radius: 21px; transition: .2s;
+}
+.toggle .slider::before {
+  content: '';
+  position: absolute;
+  height: 15px; width: 15px;
+  left: 2px; bottom: 2px;
+  background: rgba(0,229,255,0.35);
+  border-radius: 50%; transition: .2s;
+}
+.toggle input:checked + .slider { background: rgba(0,229,255,0.18); border-color: var(--c); }
+.toggle input:checked + .slider::before { transform: translateX(17px); background: var(--c); }
+
+/* SECTION DIVIDER */
+.sdiv {
+  font-size: 9px; letter-spacing: 0.14em; color: rgba(0,229,255,0.28);
+  text-transform: uppercase; border-bottom: 1px solid rgba(0,229,255,0.08);
+  padding-bottom: 4px;
+}
+
+/* FEATURE CARDS */
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.feat-card {
+  background: var(--cf);
+  border: 1px solid rgba(0,229,255,0.12);
+  border-radius: 8px; padding: 10px 10px;
+  text-align: center; cursor: pointer;
+  transition: all 0.15s;
+}
+.feat-card:hover { background: rgba(0,229,255,0.12); border-color: rgba(0,229,255,0.3); }
+.feat-icon { font-size: 20px; margin-bottom: 4px; }
+.feat-name { font-size: 10px; letter-spacing: 0.08em; color: var(--c); text-transform: uppercase; }
+.feat-desc { font-size: 9px; color: var(--dim); margin-top: 2px; line-height: 1.4; }
+
+/* QUICK ACTIONS */
+.quick-img-result { display: none; flex-direction: column; gap: 8px; }
+.quick-img-result.show { display: flex; }
+.quick-img-result img { width: 100%; border-radius: 7px; border: 1px solid rgba(0,229,255,0.2); }
+.quick-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.qa-btn {
+  font-size: 9.5px; letter-spacing: 0.05em;
+  color: rgba(0,229,255,0.6); padding: 4px 9px;
+  background: var(--cf); border: 1px solid rgba(0,229,255,0.15);
+  border-radius: 5px; cursor: pointer; transition: all 0.15s;
+  font-family: inherit; text-transform: uppercase;
+}
+.qa-btn:hover { color: var(--c); background: rgba(0,229,255,0.12); }
+
+/* HISTORY INFO */
+.info-line { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+.info-key { font-size: 10px; color: rgba(0,229,255,0.4); }
+.info-val { font-size: 10px; color: var(--text); }
+
+.voice-grid-popup { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }
+.voice-card-popup {
+  padding: 6px 4px; text-align: center; font-size: 9.5px;
+  background: var(--cf); border: 1px solid rgba(0,229,255,0.12);
+  border-radius: 6px; cursor: pointer; transition: all 0.15s;
+  color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em;
+}
+.voice-card-popup:hover { background: rgba(0,229,255,0.12); color: var(--text); }
+.voice-card-popup.selected { background: rgba(0,229,255,0.15); border-color: var(--c); color: var(--c); }
+.voice-card-popup .ve { font-size: 14px; display: block; margin-bottom: 2px; }
+
+.hint { font-size: 10px; color: rgba(0,229,255,0.32); line-height: 1.6; }
+.hint strong { color: rgba(0,229,255,0.55); }
+
+.divider { height: 1px; background: rgba(0,229,255,0.08); }
+
+.gen-status { font-size: 11px; color: rgba(0,229,255,0.5); text-align: center; min-height: 16px; }
+.gen-status.ok { color: var(--green); }
+.gen-status.err { color: var(--red); }
+
+.translate-out {
+  background: rgba(0,229,255,0.03);
+  border: 1px solid rgba(0,229,255,0.1);
+  border-radius: 7px; padding: 9px;
+  min-height: 60px; color: var(--text);
+  font-size: 11.5px; line-height: 1.6;
+  word-break: break-word; white-space: pre-wrap;
+}
+.translate-out .ph { color: rgba(0,229,255,0.25); font-style: italic; }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-ring">
+    <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="9" stroke="#00e5ff" stroke-width="1.5"/>
+      <path d="M10 11 Q10 8 14 8 Q18 8 18 11 Q20 11 20 13.5 Q20 16 18 16 L10 16 Q8 16 8 13.5 Q8 11 10 11Z" fill="rgba(0,229,255,0.12)" stroke="#00e5ff" stroke-width="1.2"/>
+      <line x1="14" y1="8" x2="14" y2="16" stroke="#00e5ff" stroke-width="1" opacity="0.5"/>
+      <circle cx="11" cy="12" r="1" fill="#00e5ff" opacity="0.8"/>
+      <circle cx="17" cy="12" r="1" fill="#00e5ff" opacity="0.8"/>
+      <path d="M11 16 L11 19 M14 16 L14 20 M17 16 L17 19" stroke="#00e5ff" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+      <circle cx="14" cy="20.5" r="1.2" fill="#00e5ff" opacity="0.5"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <div class="header-title">AIR OMEGA OS</div>
+    <div class="header-sub">NEURAL COMPANION v8.0 — ANYANWU CHIDERA MICHAEL</div>
+  </div>
+</div>
+
+<!-- STATUS -->
+<div class="status-bar">
+  <div class="status-group">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">Checking...</span>
+  </div>
+  <span class="version-badge">v8.0.0</span>
+</div>
+
+<!-- POPUP TABS -->
+<div class="popup-tabs">
+  <button class="ptab active" data-tab="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    HOME
+  </button>
+  <button class="ptab" data-tab="image">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    IMAGE
+  </button>
+  <button class="ptab" data-tab="translate">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+    TRANSLATE
+  </button>
+  <button class="ptab" data-tab="speak">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+    SPEAK
+  </button>
+  <button class="ptab" data-tab="config">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    CONFIG
+  </button>
+</div>
+
+<!-- HOME TAB -->
+<div class="ptab-panel active" id="ptab-home">
+  <div class="feature-grid">
+    <div class="feat-card" data-action="open-chat">
+      <div class="feat-icon">💬</div>
+      <div class="feat-name">Chat</div>
+      <div class="feat-desc">GPT-4o powered assistant on every page</div>
+    </div>
+    <div class="feat-card" data-action="open-image">
+      <div class="feat-icon">🎨</div>
+      <div class="feat-name">Image Gen</div>
+      <div class="feat-desc">DALL·E 3 HD — square, wide, portrait</div>
+    </div>
+    <div class="feat-card" data-action="open-translate">
+      <div class="feat-icon">🌐</div>
+      <div class="feat-name">Translate</div>
+      <div class="feat-desc">60+ languages, auto-detect source</div>
+    </div>
+    <div class="feat-card" data-action="open-speak">
+      <div class="feat-icon">🔊</div>
+      <div class="feat-name">TTS / Voice</div>
+      <div class="feat-desc">HD synthesis, 6 voices, voice input</div>
+    </div>
+    <div class="feat-card" data-action="open-vision">
+      <div class="feat-icon">👁️</div>
+      <div class="feat-name">Vision</div>
+      <div class="feat-desc">Analyze images on any page</div>
+    </div>
+    <div class="feat-card" data-action="open-chat">
+      <div class="feat-icon">🧠</div>
+      <div class="feat-name">Page Context</div>
+      <div class="feat-desc">Reads & understands every page you visit</div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="hint">
+    The <strong>OMEGA brain icon</strong> appears at the bottom-right of <strong>every page</strong> you visit. Drag it anywhere. All features are available from the floating widget.<br><br>
+    Backend: <strong>python mains.py</strong> → <code style="color:rgba(0,229,255,.6)">http://127.0.0.1:5000</code>
+  </div>
+</div>
+
+<!-- IMAGE TAB -->
+<div class="ptab-panel" id="ptab-image">
+  <div>
+    <label class="field-label">Image Prompt</label>
+    <textarea id="p-img-prompt" placeholder="A cyberpunk city at night, neon reflections on rain-soaked streets, ultra-detailed, 8K..."></textarea>
+  </div>
+  <div class="row">
+    <div>
+      <label class="field-label">Size</label>
+      <select id="p-img-size">
+        <option value="1024x1024">1024×1024</option>
+        <option value="1792x1024">1792×1024 Wide</option>
+        <option value="1024x1792">1024×1792 Portrait</option>
+      </select>
+    </div>
+    <div>
+      <label class="field-label">Quality</label>
+      <select id="p-img-quality">
+        <option value="standard">Standard</option>
+        <option value="hd">HD</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <label class="field-label">Style</label>
+      <select id="p-img-style">
+        <option value="vivid">Vivid</option>
+        <option value="natural">Natural</option>
+      </select>
+    </div>
+  </div>
+  <p class="gen-status" id="p-img-status">// DALL·E 3 ready</p>
+  <button class="btn" id="p-gen-btn">⚡ GENERATE IMAGE</button>
+  <div class="quick-img-result" id="p-img-result">
+    <img id="p-img-out" alt="Generated" />
+    <div class="quick-actions">
+      <button class="qa-btn" id="p-img-dl">⬇ DOWNLOAD</button>
+      <button class="qa-btn" id="p-img-copy">📋 COPY URL</button>
+      <button class="qa-btn" id="p-img-new">🔄 REGENERATE</button>
+    </div>
+    <p id="p-revised" style="font-size:9.5px;color:rgba(0,229,255,0.35);line-height:1.4;"></p>
+  </div>
+</div>
+
+<!-- TRANSLATE TAB -->
+<div class="ptab-panel" id="ptab-translate">
+  <div>
+    <label class="field-label">Text to Translate</label>
+    <textarea id="p-trans-input" placeholder="Enter text to translate..."></textarea>
+  </div>
+  <div class="row">
+    <div>
+      <label class="field-label">From</label>
+      <select id="p-src-lang"><option value="auto">Auto-Detect</option></select>
+    </div>
+    <div>
+      <label class="field-label">To</label>
+      <select id="p-tgt-lang"></select>
+    </div>
+  </div>
+  <button class="btn" id="p-trans-btn">🌐 TRANSLATE</button>
+  <div>
+    <label class="field-label">Result</label>
+    <div class="translate-out" id="p-trans-out"><span class="ph">Translation will appear here...</span></div>
+  </div>
+  <div class="quick-actions" id="p-trans-actions" style="display:none">
+    <button class="qa-btn" id="p-trans-copy">📋 COPY</button>
+    <button class="qa-btn btn-green" id="p-trans-speak">🔊 SPEAK</button>
+  </div>
+</div>
+
+<!-- SPEAK TAB -->
+<div class="ptab-panel" id="ptab-speak">
+  <div>
+    <label class="field-label">Text to Synthesize</label>
+    <textarea id="p-tts-input" placeholder="Enter text to convert to speech in any language..."></textarea>
+  </div>
+  <div>
+    <label class="field-label">Language</label>
+    <select id="p-tts-lang"></select>
+  </div>
+  <div>
+    <label class="field-label">Voice</label>
+    <div class="voice-grid-popup" id="p-voice-grid">
+      <div class="voice-card-popup selected" data-v="alloy"><span class="ve">🤖</span>Alloy</div>
+      <div class="voice-card-popup" data-v="echo"><span class="ve">🔊</span>Echo</div>
+      <div class="voice-card-popup" data-v="fable"><span class="ve">📖</span>Fable</div>
+      <div class="voice-card-popup" data-v="onyx"><span class="ve">🎙️</span>Onyx</div>
+      <div class="voice-card-popup" data-v="nova"><span class="ve">⭐</span>Nova</div>
+      <div class="voice-card-popup" data-v="shimmer"><span class="ve">✨</span>Shimmer</div>
+    </div>
+  </div>
+  <button class="btn" id="p-tts-btn">🔊 SYNTHESIZE SPEECH</button>
+  <audio id="p-tts-player" controls style="width:100%;height:34px;display:none;accent-color:#00e5ff;"></audio>
+  <button class="btn btn-gold" id="p-tts-dl" style="display:none;">⬇ DOWNLOAD MP3</button>
+</div>
+
+<!-- CONFIG TAB -->
+<div class="ptab-panel" id="ptab-config">
+  <div class="sdiv">BACKEND CONNECTION</div>
+  <div>
+    <label class="field-label">Backend URL</label>
+    <input type="text" id="cfg-backend" placeholder="http://127.0.0.1:5000"/>
+  </div>
+
+  <div class="sdiv">OPENAI API KEY (FALLBACK)</div>
+  <div>
+    <label class="field-label">API Key</label>
+    <input type="password" id="cfg-apikey" placeholder="sk-..." autocomplete="off"/>
+    <p class="hint" style="margin-top:5px;">Used when backend is offline. Powers chat, images, TTS, translation.</p>
+  </div>
+
+  <div class="sdiv">BEHAVIOUR</div>
+  <div class="toggle-row">
+    <span class="toggle-label">Auto-speak AI responses</span>
+    <label class="toggle"><input type="checkbox" id="cfg-autospeak"><span class="slider"></span></label>
+  </div>
+  <div class="toggle-row">
+    <span class="toggle-label">Show page context strip</span>
+    <label class="toggle"><input type="checkbox" id="cfg-showctx" checked><span class="slider"></span></label>
+  </div>
+  <div>
+    <label class="field-label">Default TTS Voice</label>
+    <select id="cfg-voice">
+      <option value="alloy">🤖 Alloy — Neutral</option>
+      <option value="echo">🔊 Echo — Male</option>
+      <option value="fable">📖 Fable — British</option>
+      <option value="onyx">🎙️ Onyx — Deep</option>
+      <option value="nova">⭐ Nova — Female</option>
+      <option value="shimmer">✨ Shimmer — Soft</option>
+    </select>
+  </div>
+
+  <button class="btn" id="cfg-save">⚡ SAVE CONFIGURATION</button>
+  <div class="saved-msg" id="saved-msg">// CONFIGURATION SAVED — OMEGA SYNCED ✓</div>
+  <div class="divider"></div>
+  <button class="btn btn-red" id="cfg-clear">🗑 CLEAR ALL CHAT HISTORY</button>
+</div>
+
+<script>
+// ── LANGUAGES ─────────────────────────────────────────────────────────────────
+const LANGUAGES = {
+  'en':'English','es':'Spanish','fr':'French','de':'German','it':'Italian',
+  'pt':'Portuguese','ru':'Russian','zh':'Chinese','ja':'Japanese','ko':'Korean',
+  'ar':'Arabic','hi':'Hindi','bn':'Bengali','tr':'Turkish','nl':'Dutch',
+  'pl':'Polish','sv':'Swedish','no':'Norwegian','da':'Danish','fi':'Finnish',
+  'el':'Greek','cs':'Czech','ro':'Romanian','hu':'Hungarian','uk':'Ukrainian',
+  'vi':'Vietnamese','th':'Thai','id':'Indonesian','ms':'Malay','fa':'Persian',
+  'he':'Hebrew','sw':'Swahili','yo':'Yoruba','ig':'Igbo','ha':'Hausa',
+  'am':'Amharic','tl':'Filipino','ur':'Urdu','pa':'Punjabi','ta':'Tamil',
+  'te':'Telugu','mr':'Marathi','gu':'Gujarati','kn':'Kannada','ml':'Malayalam',
+  'si':'Sinhala','ne':'Nepali','my':'Burmese','km':'Khmer','lo':'Lao',
+  'ka':'Georgian','az':'Azerbaijani','kk':'Kazakh','uz':'Uzbek',
+  'af':'Afrikaans','sq':'Albanian','sr':'Serbian','hr':'Croatian',
+  'sk':'Slovak','lt':'Lithuanian','lv':'Latvian','et':'Estonian',
+  'sl':'Slovenian','bg':'Bulgarian'
+};
+
+// Populate language selects
+function populateLangs() {
+  const opts = Object.entries(LANGUAGES).map(([c,n]) => `<option value="${c}">${n}</option>`).join('');
+  ['p-src-lang','p-tgt-lang','p-tts-lang'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (id === 'p-src-lang') { el.innerHTML = `<option value="auto">Auto-Detect</option>${opts}`; }
+    else { el.innerHTML = opts; }
+  });
+  const tgt = document.getElementById('p-tgt-lang');
+  if (tgt) tgt.value = 'en';
+  const ttsL = document.getElementById('p-tts-lang');
+  if (ttsL) ttsL.value = 'en';
+}
+populateLangs();
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.ptab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const t = tab.dataset.tab;
+    document.querySelectorAll('.ptab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
+    document.querySelectorAll('.ptab-panel').forEach(p => p.classList.toggle('active', p.id === `ptab-${t}`));
+  });
+});
+
+// Feature card actions
+document.querySelectorAll('.feat-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const a = card.dataset.action;
+    const tabMap = {'open-chat':'config','open-image':'image','open-translate':'translate','open-speak':'speak','open-vision':'config'};
+    const t = tabMap[a] || 'config';
+    document.querySelectorAll('.ptab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
+    document.querySelectorAll('.ptab-panel').forEach(p => p.classList.toggle('active', p.id === `ptab-${t}`));
+  });
+});
+
+// ── STATUS ────────────────────────────────────────────────────────────────────
+const dot = document.getElementById('status-dot');
+const stxt = document.getElementById('status-text');
+chrome.runtime.sendMessage({ type: 'GET_STATUS' }, res => {
+  if (res?.online) {
+    dot.className = 'status-dot online';
+    stxt.textContent = 'OMEGA OS — ONLINE ✓';
+    stxt.style.color = '#00e5aa';
+  } else {
+    dot.className = 'status-dot offline';
+    stxt.textContent = 'OMEGA OS — OFFLINE';
+    stxt.style.color = '#ff3355';
+  }
+});
+
+// ── LOAD SETTINGS ─────────────────────────────────────────────────────────────
+chrome.storage.local.get(['omega_backend_url','omega_api_key','omega_tts_voice','omega_auto_speak','omega_showctx'], res => {
+  const b = document.getElementById('cfg-backend');
+  const k = document.getElementById('cfg-apikey');
+  const v = document.getElementById('cfg-voice');
+  const s = document.getElementById('cfg-autospeak');
+  const c = document.getElementById('cfg-showctx');
+  if (b) b.value = res.omega_backend_url || 'http://127.0.0.1:5000';
+  if (k && res.omega_api_key) k.value = res.omega_api_key;
+  if (v) v.value = res.omega_tts_voice || 'alloy';
+  if (s) s.checked = res.omega_auto_speak || false;
+  if (c) c.checked = res.omega_showctx !== false;
+  // sync voice grid
+  const sel = res.omega_tts_voice || 'alloy';
+  document.querySelectorAll('.voice-card-popup').forEach(c => c.classList.toggle('selected', c.dataset.v === sel));
+});
+
+// ── IMAGE GENERATION ──────────────────────────────────────────────────────────
+let currentImgUrl = null;
+const pGenBtn = document.getElementById('p-gen-btn');
+const pImgStatus = document.getElementById('p-img-status');
+const pImgOut = document.getElementById('p-img-out');
+const pImgResult = document.getElementById('p-img-result');
+const pRevised = document.getElementById('p-revised');
+
+pGenBtn.addEventListener('click', async () => {
+  const prompt = document.getElementById('p-img-prompt').value.trim();
+  const size = document.getElementById('p-img-size').value;
+  const quality = document.getElementById('p-img-quality').value;
+  const style = document.getElementById('p-img-style').value;
+  if (!prompt) { pImgStatus.textContent = '// Enter a prompt first'; pImgStatus.className = 'gen-status err'; return; }
+
+  pGenBtn.disabled = true;
+  pGenBtn.textContent = '⚡ GENERATING...';
+  pImgStatus.textContent = '// Contacting DALL·E 3...';
+  pImgStatus.className = 'gen-status';
+  pImgResult.classList.remove('show');
+
+  try {
+    const result = await msg('OMEGA_IMAGE_GEN', { prompt, size, quality, style });
+    currentImgUrl = result.url;
+    pImgOut.src = result.url;
+    pImgResult.classList.add('show');
+    pImgStatus.textContent = `// Generated ✓ (${quality.toUpperCase()} ${size})`;
+    pImgStatus.className = 'gen-status ok';
+    if (result.revised_prompt && result.revised_prompt !== prompt) {
+      pRevised.textContent = `DALL·E revised: "${result.revised_prompt.slice(0,100)}..."`;
+    }
+  } catch(e) {
+    pImgStatus.textContent = `// ERROR: ${e.message}`;
+    pImgStatus.className = 'gen-status err';
+  }
+  pGenBtn.disabled = false;
+  pGenBtn.textContent = '⚡ GENERATE IMAGE';
+});
+
+document.getElementById('p-img-dl').addEventListener('click', () => {
+  if (!currentImgUrl) return;
+  const a = document.createElement('a');
+  a.href = currentImgUrl; a.download = 'omega-image.png'; a.target = '_blank'; a.click();
+});
+document.getElementById('p-img-copy').addEventListener('click', () => {
+  if (currentImgUrl) navigator.clipboard.writeText(currentImgUrl);
+});
+document.getElementById('p-img-new').addEventListener('click', () => pGenBtn.click());
+
+// ── TRANSLATION ───────────────────────────────────────────────────────────────
+let lastTrans = '';
+let lastTransLang = 'en';
+const pTransBtn = document.getElementById('p-trans-btn');
+const pTransOut = document.getElementById('p-trans-out');
+const pTransActions = document.getElementById('p-trans-actions');
+
+pTransBtn.addEventListener('click', async () => {
+  const text = document.getElementById('p-trans-input').value.trim();
+  const src = document.getElementById('p-src-lang').value;
+  const tgt = document.getElementById('p-tgt-lang').value;
+  if (!text) return;
+  pTransBtn.disabled = true;
+  pTransBtn.textContent = '🌐 TRANSLATING...';
+  pTransOut.innerHTML = '<span class="ph">// Translating...</span>';
+  pTransActions.style.display = 'none';
+  try {
+    const result = await msg('OMEGA_TRANSLATE', { text, targetLang: tgt, sourceLang: src === 'auto' ? null : src });
+    lastTrans = result.translated;
+    lastTransLang = tgt;
+    pTransOut.textContent = result.translated;
+    pTransActions.style.display = 'flex';
+  } catch(e) {
+    pTransOut.innerHTML = `<span style="color:#ff3355">// ERROR: ${e.message}</span>`;
+  }
+  pTransBtn.disabled = false;
+  pTransBtn.textContent = '🌐 TRANSLATE';
+});
+
+document.getElementById('p-trans-copy').addEventListener('click', () => {
+  if (lastTrans) navigator.clipboard.writeText(lastTrans);
+});
+document.getElementById('p-trans-speak').addEventListener('click', () => {
+  if (lastTrans) doTTS(lastTrans, lastTransLang);
+});
+
+// ── TTS ────────────────────────────────────────────────────────────────────────
+let currentVoice = 'alloy';
+let ttsB64 = null;
+const pTtsBtn = document.getElementById('p-tts-btn');
+const pTtsPlayer = document.getElementById('p-tts-player');
+const pTtsDl = document.getElementById('p-tts-dl');
+
+document.getElementById('p-voice-grid').addEventListener('click', e => {
+  const card = e.target.closest('.voice-card-popup');
+  if (!card) return;
+  document.querySelectorAll('.voice-card-popup').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  currentVoice = card.dataset.v;
+});
+
+async function doTTS(text, lang) {
+  pTtsBtn.disabled = true;
+  pTtsBtn.textContent = '🔊 SYNTHESIZING...';
+  try {
+    const result = await msg('OMEGA_TTS', { text, voice: currentVoice, lang: lang || 'en' });
+    ttsB64 = result.audio;
+    pTtsPlayer.src = `data:audio/mp3;base64,${result.audio}`;
+    pTtsPlayer.style.display = 'block';
+    pTtsPlayer.play();
+    pTtsDl.style.display = 'block';
+  } catch(e) {
+    alert('TTS error: ' + e.message);
+  }
+  pTtsBtn.disabled = false;
+  pTtsBtn.textContent = '🔊 SYNTHESIZE SPEECH';
+}
+
+pTtsBtn.addEventListener('click', () => {
+  const t = document.getElementById('p-tts-input').value.trim();
+  const l = document.getElementById('p-tts-lang').value;
+  if (!t) return;
+  doTTS(t, l);
+});
+
+pTtsDl.addEventListener('click', () => {
+  if (!ttsB64) return;
+  const a = document.createElement('a');
+  a.href = `data:audio/mp3;base64,${ttsB64}`;
+  a.download = `omega-speech-${currentVoice}.mp3`;
+  a.click();
+});
+
+// ── CONFIG SAVE ───────────────────────────────────────────────────────────────
+document.getElementById('cfg-save').addEventListener('click', () => {
+  chrome.storage.local.set({
+    omega_backend_url: document.getElementById('cfg-backend').value.trim() || 'http://127.0.0.1:5000',
+    omega_api_key: document.getElementById('cfg-apikey').value.trim(),
+    omega_tts_voice: document.getElementById('cfg-voice').value,
+    omega_auto_speak: document.getElementById('cfg-autospeak').checked,
+    omega_showctx: document.getElementById('cfg-showctx').checked
+  }, () => {
+    const m = document.getElementById('saved-msg');
+    m.classList.add('show');
+    setTimeout(() => m.classList.remove('show'), 2600);
+  });
+});
+
+document.getElementById('cfg-clear').addEventListener('click', () => {
+  if (!confirm('Clear all chat history?')) return;
+  chrome.storage.local.remove(['omega_companion_history'], () => {
+    alert('// Chat history cleared.');
+  });
+});
+
+// ── MESSAGE HELPER ────────────────────────────────────────────────────────────
+function msg(type, payload) {
+  return new Promise((resolve, reject) => {
+    chrome.runtime.sendMessage({ type, ...payload }, res => {
+      if (chrome.runtime.lastError) reject(chrome.runtime.lastError);
+      else if (res?.error) reject(new Error(res.error));
+      else resolve(res);
+    });
+  });
+}
+</script>
+</body>
+</html>
