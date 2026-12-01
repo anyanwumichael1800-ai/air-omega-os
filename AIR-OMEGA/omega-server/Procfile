@@ -1,0 +1,2 @@
+web: gunicorn wsgi:app -c gunicorn.conf.py
+release: python scripts/migrate.py

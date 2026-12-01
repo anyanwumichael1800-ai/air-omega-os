@@ -1,0 +1,51 @@
+# Optional shortcut: Render Dashboard → New + → Blueprint → pick your repo.
+# Render reads this file, creates the service and asks you for every value marked "sync: false".
+services:
+  - type: web
+    name: air-omega
+    runtime: python
+    plan: starter                 # "free" works for testing but sleeps after ~15 min idle
+    region: frankfurt             # closest Render region to Lagos
+    buildCommand: pip install -r requirements.txt
+    # Apply database migrations (safe to repeat), then serve.
+    startCommand: python scripts/migrate.py; gunicorn wsgi:app -c gunicorn.conf.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: OMEGA_ENV
+        value: production
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: APP_NAME
+        value: AIR OMEGA
+      - key: BASE_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: omega-media
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM
+        sync: false
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: PAYSTACK_PUBLIC_KEY
+        sync: false
+      - key: PAYSTACK_CURRENCY
+        value: NGN
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: EMBEDDING_PROVIDER
+        value: openai
+      - key: DEFAULT_CITY
+        value: Lagos
+      - key: DEFAULT_TIMEZONE
+        value: Africa/Lagos
